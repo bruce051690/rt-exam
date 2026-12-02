@@ -1,0 +1,223 @@
+[
+ {
+  "id": "basic",
+  "code": "基醫",
+  "name": "基礎醫學",
+  "full": "基礎醫學（包括解剖學、生理學與病理學）",
+  "file": "data/basic.json",
+  "story": "data/story-basic.json",
+  "place": "廢墟醫學院",
+  "levels": 20,
+  "finaleSize": 20,
+  "areas": [
+   {
+    "name": "解剖",
+    "from": [
+     "解剖"
+    ],
+    "chars": "骨筋脊顱髓腱關骸"
+   },
+   {
+    "name": "生理",
+    "from": [
+     "生理"
+    ],
+    "chars": "脈息汐電泵律腺氧"
+   },
+   {
+    "name": "病理",
+    "from": [
+     "病理"
+    ],
+    "chars": "瘤疽斑腐瘀癭痂毒"
+   }
+  ],
+  "finaleName": "終焉・人體大迷宮"
+ },
+ {
+  "id": "physics",
+  "code": "物理",
+  "name": "醫學物理學與輻射安全",
+  "full": "醫學物理學與輻射安全",
+  "file": "data/physics.json",
+  "story": "data/story-physics.json",
+  "place": "坍塌的核能研究所",
+  "levels": 20,
+  "finaleSize": 20,
+  "areas": [
+   {
+    "name": "醫學物理",
+    "from": [
+     "物理"
+    ],
+    "chars": "光子波核能頻束弧"
+   },
+   {
+    "name": "輻射安全",
+    "from": [
+     "輻安"
+    ],
+    "chars": "盾鉛劑曝防屏罩量"
+   }
+  ],
+  "finaleName": "終焉・游離核心"
+ },
+ {
+  "id": "device",
+  "code": "器材",
+  "name": "放射線器材學",
+  "full": "放射線器材學（包括磁振學與超音波學）",
+  "file": "data/device.json",
+  "story": "data/story-device.json",
+  "place": "停擺的醫材工廠",
+  "levels": 20,
+  "finaleSize": 20,
+  "areas": [
+   {
+    "name": "X 光與 CT",
+    "from": [
+     "X光"
+    ],
+    "chars": "管陽陰靶柵曝鎢束"
+   },
+   {
+    "name": "磁振與超音波",
+    "from": [
+     "磁振",
+     "超音波"
+    ],
+    "chars": "磁旋共振頻聲渦梯"
+   },
+   {
+    "name": "核醫與治療設備",
+    "from": [
+     "偵檢",
+     "核醫",
+     "治療"
+    ],
+    "chars": "閃晶計衰準源槍環"
+   }
+  ],
+  "finaleName": "終焉・萬機之心"
+ },
+ {
+  "id": "diag",
+  "code": "診斷",
+  "name": "放射線診斷原理與技術學",
+  "full": "放射線診斷原理與技術學",
+  "file": "data/diag.json",
+  "story": "data/story-diag.json",
+  "place": "荒廢的影像中心",
+  "levels": 20,
+  "finaleSize": 20,
+  "areas": [
+   {
+    "name": "攝影與品保",
+    "from": [
+     "一般攝影",
+     "攝影原理",
+     "乳房攝影",
+     "其他",
+     "品保",
+     "影像資訊"
+    ],
+    "chars": "片格位影框骨像柵"
+   },
+   {
+    "name": "造影與 CT",
+    "from": [
+     "造影檢查",
+     "電腦斷層"
+    ],
+    "chars": "顯層掃螺造剖碘環"
+   },
+   {
+    "name": "磁振與超音波",
+    "from": [
+     "磁振",
+     "超音波"
+    ],
+    "chars": "磁旋共振頻聲渦梯"
+   }
+  ],
+  "finaleName": "終焉・影像審判庭"
+ },
+ {
+  "id": "therapy",
+  "code": "治療",
+  "name": "放射線治療原理與技術學",
+  "full": "放射線治療原理與技術學",
+  "file": "data/therapy.json",
+  "story": "data/story-therapy.json",
+  "place": "沉沒的直線加速器大樓",
+  "levels": 20,
+  "finaleSize": 20,
+  "areas": [
+   {
+    "name": "治療物理與品保",
+    "from": [
+     "物理",
+     "品保"
+    ],
+    "chars": "劑束野深楔準散等"
+   },
+   {
+    "name": "放射生物",
+    "from": [
+     "放射生物"
+    ],
+    "chars": "胞氧修存裂敏週分"
+   },
+   {
+    "name": "臨床與技術",
+    "from": [
+     "臨床",
+     "技術",
+     "模擬定位",
+     "近接治療"
+    ],
+    "chars": "標靶器位弧近源模"
+   }
+  ],
+  "finaleName": "終焉・七十戈雷之巔"
+ },
+ {
+  "id": "nuclear",
+  "code": "核醫",
+  "name": "核子醫學診療原理與技術學",
+  "full": "核子醫學診療原理與技術學",
+  "file": "data/nuclear.json",
+  "story": "data/story-nuclear.json",
+  "place": "封鎖的同位素實驗室",
+  "levels": 20,
+  "finaleSize": 20,
+  "areas": [
+   {
+    "name": "儀器與基礎",
+    "from": [
+     "儀器",
+     "基礎",
+     "防護",
+     "體外"
+    ],
+    "chars": "閃晶準光衰計偵量"
+   },
+   {
+    "name": "放射藥物",
+    "from": [
+     "藥物"
+    ],
+    "chars": "鎝碘氟鎵鉈標藥核"
+   },
+   {
+    "name": "臨床診療",
+    "from": [
+     "臨床",
+     "治療"
+    ],
+    "chars": "掃骨甲心腎肺腫碘"
+   }
+  ],
+  "finaleName": "終焉・半衰期盡頭"
+ }
+]
