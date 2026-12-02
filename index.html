@@ -112,7 +112,7 @@ details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 .warn{font-size:14px;border-inline-start:3px solid var(--rust);padding:4px 10px;margin-top:10px;background:light-dark(#f3e2d4,#2f241d);border-radius:0 8px 8px 0}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-#authForm label{display:grid;gap:4px;font-weight:700}input[type=password]{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#authForm label{display:grid;gap:4px;font-weight:700}#authForm label[hidden]{display:none}#authForm label.chk{display:flex;gap:10px;align-items:center;min-height:44px}#authForm label.chk input{width:22px;height:22px;accent-color:var(--rust)}input[type=password]{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .board{list-style:none;margin:0;padding:0}.board li{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.board li:last-child{border:0}
 .board li b{width:2em;text-align:center}.board li span{flex:1;min-width:0}.board li em{font-style:normal;font-weight:900}.board li:nth-child(-n+3) b{color:var(--gold)}.board li.me{background:light-dark(#fbefd6,#33291b);border-radius:8px}
 .news{margin-top:12px}.news.pin{border:2px solid var(--gold)}.news p{margin:6px 0;line-height:1.7}.news .tag{display:inline-block;margin-bottom:6px;font-size:12px;padding:1px 8px;border-radius:8px;background:var(--gold);color:#fff;margin-inline-end:6px}.news .tag.new{background:var(--rust)}
@@ -412,8 +412,9 @@ screens.login=()=>{const reg=view.reg;if(view.change)return `<div style="padding
    <label>帳號<input type="text" id="aId" autocomplete="username" placeholder="例如學號，英文或數字" required></label>
    ${reg?`<label>姓名<input type="text" id="aName" autocomplete="name" placeholder="排行榜上會顯示" required></label>
    <label>實習年度<input type="text" id="aCohort" inputmode="numeric" placeholder="例如：115"></label>
-   <label>實習生邀請碼<input type="text" id="aInv" placeholder="不是中國附醫實習生請幫我留空"></label>
-   <p class="muted" style="margin:-4px 0 0">不是中國附醫實習生請幫我留空。留空一樣可以玩，成績另外排名；填了老師給的邀請碼，才能參加實習生排行榜和兌換獎勵。</p>`:''}
+   <label class="chk"><input type="checkbox" id="aIntern">是否為中國醫實習生</label>
+   <label id="invWrap" hidden>實習生邀請碼<input type="text" id="aInv" autocomplete="off" placeholder="請填老師給的邀請碼"></label>
+   <p class="muted" style="margin:-4px 0 0">不是中國醫實習生的話不用勾，一樣可以玩，成績另外排名。勾選並填對邀請碼，才能參加實習生排行榜和兌換獎勵。</p>`:''}
    <label>密碼<input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}" placeholder="至少 6 個字" required></label>
    <p class="muted" style="margin:0">請不要填身分證字號。${reg?'密碼只會以加密後的形式保存，忘記密碼請找負責老師重設。':''}</p>
    <div class="warn" id="aErr" hidden></div>
@@ -697,7 +698,9 @@ const bind={
       if(a.length<6||a!==b){err.textContent=a!==b?'兩次輸入的密碼不一樣':'密碼至少 6 個字';err.hidden=false;return}
       try{const j=await api('changepw',{newpw:a});if(j.ok)return afterLogin({...acct,...j});err.textContent=j.err||'失敗了，請再試一次'}catch(x){err.textContent='連不上伺服器，請確認網路後再試。'}err.hidden=false};return}
     on('#tabLogin',()=>go('login',{reg:false}));on('#tabReg',()=>go('login',{reg:true}));
+    const ck=$('#aIntern');if(ck)ck.onchange=()=>{$('#invWrap').hidden=!ck.checked;if(ck.checked)$('#aInv').focus();else $('#aInv').value=''};
     $('#authForm').onsubmit=async e=>{e.preventDefault();const v=id=>{const x=$('#'+id);return x?x.value.trim():''},btn=$('#aGo'),err=$('#aErr');
+      if(view.reg&&ck&&ck.checked&&!v('aInv')){err.textContent='勾了中國醫實習生，請填邀請碼';err.hidden=false;return}
       btn.disabled=true;btn.textContent='處理中…';err.hidden=true;
       try{const j=await api(view.reg?'register':'login',{id:v('aId'),pw:$('#aPw').value,name:v('aName'),cohort:v('aCohort'),invite:v('aInv')});
         if(j.ok)return afterLogin(j);err.textContent=j.err||'失敗了，請再試一次';}catch(x){err.textContent='連不上伺服器，請確認網路後再試。'}
