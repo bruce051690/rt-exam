@@ -412,8 +412,8 @@ screens.login=()=>{const reg=view.reg;if(view.change)return `<div style="padding
    <label>帳號<input type="text" id="aId" autocomplete="username" placeholder="例如學號，英文或數字" required></label>
    ${reg?`<label>姓名<input type="text" id="aName" autocomplete="name" placeholder="排行榜上會顯示" required></label>
    <label>實習年度<input type="text" id="aCohort" inputmode="numeric" placeholder="例如：115"></label>
-   <label>實習生邀請碼<input type="text" id="aInv" placeholder="不是實習生的話留空"></label>
-   <p class="muted" style="margin:-4px 0 0">中國附醫醫影部的實習生請填老師給的邀請碼，可以參加實習生排行榜和兌換獎勵。其他人留空，一樣可以玩，成績另外排名。</p>`:''}
+   <label>實習生邀請碼<input type="text" id="aInv" placeholder="不是中國附醫實習生請幫我留空"></label>
+   <p class="muted" style="margin:-4px 0 0">不是中國附醫實習生請幫我留空。留空一樣可以玩，成績另外排名；填了老師給的邀請碼，才能參加實習生排行榜和兌換獎勵。</p>`:''}
    <label>密碼<input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}" placeholder="至少 6 個字" required></label>
    <p class="muted" style="margin:0">請不要填身分證字號。${reg?'密碼只會以加密後的形式保存，忘記密碼請找負責老師重設。':''}</p>
    <div class="warn" id="aErr" hidden></div>
