@@ -244,6 +244,12 @@ async function syncNow(){if(!API||!acct||syncing)return;syncing=true;clearTimeou
     const j=await api('save',{data:JSON.stringify(S),updated:S.updated,summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
     syncState=j.ok?'ok':'fail';if(j.ok&&reps.length){reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){syncState='fail'}
   syncing=false;const b=$('#syncTag');b&&(b.textContent=syncLabel())}
+/* 每次打開遊戲：先看雲端有沒有更新的存檔（別台手機玩過），再把進度推上去，老師的試算表和排行榜才會是最新的 */
+async function bootSync(){try{const r=await api('load');
+    if(r.ok&&r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));
+      if((srv.updated||0)>(S.updated||0)){if(!['home','guide','news'].includes(view.name))return;S=srv;S.owner=acct.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();return syncNow()}}
+    else if(!r.ok)return}catch(e){return}
+  syncNow()}
 const syncLabel=()=>syncState==='fail'?'雲端同步失敗，連上網路後會自動重試':syncState==='ok'?'已同步到雲端':'進度會自動同步到雲端';
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow()});
 addEventListener('online',syncNow);setInterval(()=>{if(syncState==='fail')syncNow()},60000);
@@ -327,7 +333,7 @@ async function boot(){
       d.forEach(q=>{q.sid=s.id;byId[q.id]=q});DATA[s.id]=d;STORY[s.id]=st;splitPool(s,d);tick()}));
     for(const [sid,run] of Object.entries(S.run))if(run&&run.items.some(it=>!byId[it.id]))S.run[sid]=null;
     if(S.daily&&S.daily.queue.some(id=>!byId[id]))S.daily=null;
-    loadNews();
+    loadNews();if(API&&acct)bootSync();
     if(API&&!acct)view={name:'login'};
     else if(!S.hideGuide&&!guideShown){guideShown=true;view={name:'guide',page:0}}
     render()}
