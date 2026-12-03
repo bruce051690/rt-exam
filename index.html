@@ -240,17 +240,23 @@ async function api(action,body={}){const r=await fetch(API,{method:'POST',header
   const j=await r.json();if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);go('login')}return j}
 function queueSync(){if(!API||!acct)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,4000)}
 let syncWarned=false;
+async function pullMerge(){const r=await api('load');if(!r.ok)return r;
+  if(r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));S=mergeState(S,srv);S.owner=acct.id}
+  S.base=r.updated||0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(['home','guide','news','map','dex','board'].includes(view.name))render();return r}
+/* 存到雲端：伺服器的存檔如果被別台手機更新過（base 對不上），先把兩邊合併再存，不會互相蓋掉 */
 async function syncNow(){if(!API||!acct||syncing)return;syncing=true;clearTimeout(syncTimer);
-  try{const reps=S.reports.filter(r=>!r.sent);
-    const j=await api('save',{data:JSON.stringify(S),updated:S.updated,summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
-    syncState=j.ok?'ok':'fail';if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);syncing=false;toast('登入已失效，請重新登入。這支手機上的進度會保留，登入後自動存到雲端');go('login');return}if(!j.ok&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(j.err||'未知錯誤'))}if(j.ok&&reps.length){reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){syncState='fail'}
+  try{for(let t=0;t<3;t++){const reps=S.reports.filter(r=>!r.sent),sent=S.updated;
+    const j=await api('save',{data:JSON.stringify(S),updated:sent,base:S.base||0,summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
+    if(j.conflict){await pullMerge();continue}
+    syncState=j.ok?'ok':'fail';
+    if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);syncing=false;toast('登入已失效，請重新登入。這支手機上的進度會保留，登入後自動存到雲端');go('login');return}
+    if(!j.ok&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(j.err||'未知錯誤'))}
+    if(j.ok){S.base=sent;reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    break}}catch(e){syncState='fail'}
   syncing=false;const b=$('#syncTag');b&&(b.textContent=syncLabel())}
-/* 每次打開遊戲：先看雲端有沒有更新的存檔（別台手機玩過），再把進度推上去，老師的試算表和排行榜才會是最新的 */
-async function bootSync(){try{const r=await api('load');
-    if(r.ok&&r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));
-      if((srv.updated||0)>(S.updated||0)){if(!['home','guide','news'].includes(view.name))return;S=srv;S.owner=acct.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();return syncNow()}}
-    else if(!r.ok){if(r.err==='請重新登入')syncNow();return}}catch(e){return}
-  syncNow()}
+/* 每次打開遊戲都同步一次：別台手機玩過的進度會先合併進來，老師的試算表和排行榜也會是最新的 */
+function bootSync(){syncNow()}
 const syncLabel=()=>syncState==='fail'?'雲端同步失敗，連上網路後會自動重試':syncState==='ok'?'已同步到雲端':'進度會自動同步到雲端';
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow()});
 addEventListener('online',syncNow);setInterval(()=>{if(syncState==='fail')syncNow()},60000);
@@ -271,10 +277,23 @@ function summary(){const {seen,acc}=lvAcc();
     const now=!L&&!c&&!run?'還沒開始':run?`${lapName(L+1)} 第 ${run.level} 關 ${Math.floor(run.idx/PER)+1}F`:`${lapName(L+1)} 已過 ${c}/${s.levels} 關`;
     sub[s.id]={laps:L,now}}
   return {lv:lvInfo().lv,overall:overallLaps(),title:titleOf(lvInfo().lv),xp:S.xp,answered:seen,acc,caught:Object.values(S.dex).filter(d=>d.caught).length,clears,subjects:sub}}
+/* 兩邊存檔合併（例如在兩支手機各玩了不同科）：每科取進度比較前面的那邊，題目紀錄取作答比較多的，圖鑑和回報合在一起 */
+function mergeState(a,b){if(!a||!b)return b||a;const n=(b.updated||0)>=(a.updated||0)?b:a,o=n===b?a:b,m=JSON.parse(JSON.stringify(n));
+  const prog=(x,sid)=>[(x.laps||{})[sid]||0,Object.keys((x.cleared||{})[sid]||{}).length,((x.run||{})[sid]||{}).idx||0,(x.run||{})[sid]?1:0];
+  const ahead=(p,q)=>{for(let i=0;i<p.length;i++)if(p[i]!==q[i])return p[i]>q[i];return false};
+  const sids=new Set([...Object.keys(o.laps||{}),...Object.keys(o.cleared||{}),...Object.keys(o.run||{}),...Object.keys(m.laps||{}),...Object.keys(m.cleared||{}),...Object.keys(m.run||{})]);
+  for(const sid of sids)if(ahead(prog(o,sid),prog(m,sid))){m.laps[sid]=(o.laps||{})[sid]||0;m.cleared[sid]=JSON.parse(JSON.stringify((o.cleared||{})[sid]||{}));m.run[sid]=JSON.parse(JSON.stringify((o.run||{})[sid]||null))}
+  for(const [id,q] of Object.entries(o.qs||{}))if(!m.qs[id]||(q.seen||0)>(m.qs[id].seen||0))m.qs[id]=q;
+  for(const [id,d] of Object.entries(o.dex||{}))if(!m.dex[id])m.dex[id]=d;
+  for(const k of ['guess','pro'])for(const [id,v] of Object.entries(o[k]||{}))if(!(id in m[k]))m[k][id]=v;
+  m.xp=Math.max(m.xp||0,o.xp||0);if(((o.lvStat||{}).seen||0)>((m.lvStat||{}).seen||0))m.lvStat=o.lvStat;
+  m.newsSeen=[...new Set([...(m.newsSeen||[]),...(o.newsSeen||[])])];m.hideGuide=!!(m.hideGuide||o.hideGuide);
+  const rk=r=>r.date+r.id+r.reason;const have=new Set((m.reports||[]).map(rk));(o.reports||[]).forEach(r=>{if(!have.has(rk(r)))m.reports.push(r)});
+  m.updated=Math.max(a.updated||0,b.updated||0);return m}
 async function afterLogin(j){if(j.mustChange){acct={id:j.id,token:j.token,name:j.name,cohort:j.cohort,group:j.group};go('login',{change:true});return}acct={id:j.id,token:j.token,name:j.name,cohort:j.cohort,group:j.group||'外部玩家'};localStorage.setItem(AKEY,JSON.stringify(acct));
   try{const r=await api('load');
-    if(r.ok&&r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));if(S.owner!==acct.id||(srv.updated||0)>=(S.updated||0))S=srv}
-    else if(S.owner&&S.owner!==acct.id)S=fresh();}catch(e){toast('讀取雲端存檔失敗，先用這支手機上的進度')}
+    if(r.ok&&r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));S=S.owner===acct.id?mergeState(S,srv):srv}
+    else if(S.owner&&S.owner!==acct.id)S=fresh();if(r.ok)S.base=r.updated||0;}catch(e){toast('讀取雲端存檔失敗，先用這支手機上的進度')}
   S.owner=acct.id;S.name=S.name||acct.name;save();syncNow();if(!S.hideGuide&&!guideShown){guideShown=true;go('guide',{page:0})}else go('home')}
 let storageOk=true;try{localStorage.setItem(KEY+'.t','1');localStorage.removeItem(KEY+'.t')}catch(e){storageOk=false}
 
