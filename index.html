@@ -95,6 +95,10 @@ h1{font-size:32px}h2{font-size:24px}h3{font-size:18px}
 @keyframes float{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-50px)}}
 @keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}60%{opacity:1;transform:scale(1.2) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
 .q{margin-top:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.guess{min-height:36px;padding:4px 12px;border-radius:18px;border:1.5px dashed var(--line);background:var(--panel);font-weight:700;font-size:14px;white-space:nowrap;color:var(--mute)}
+.guess.on{border-style:solid;border-color:#c98a1b;background:light-dark(#fbefd6,#33291b);color:#a8680f}
+.gtag{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;background:light-dark(#fbefd6,#33291b);color:#a8680f;font-weight:700;margin-top:2px}
 .q .stem{font-size:17px;font-weight:700;margin:0 0 12px;white-space:pre-line}
 .qimg{display:block;max-width:100%;height:auto;margin:0 auto 12px;border-radius:8px;background:#fff;border:1px solid var(--line)}
 .opts{display:grid;gap:8px}
@@ -115,6 +119,17 @@ details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 #authForm label{display:grid;gap:4px;font-weight:700}#authForm [hidden]{display:none!important}#authForm label.chk{display:flex;gap:10px;align-items:center;min-height:44px}#authForm label.chk input{width:22px;height:22px;accent-color:var(--rust)}input[type=password]{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .board{list-style:none;margin:0;padding:0}.board li{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.board li:last-child{border:0}
 .board li b{width:2em;text-align:center}.board li span{flex:1;min-width:0}.board li em{font-style:normal;font-weight:900}.board li:nth-child(-n+3) b{color:var(--gold)}.board li.me{background:light-dark(#fbefd6,#33291b);border-radius:8px}
+.guide{padding-top:16px;min-height:100vh;display:flex;flex-direction:column}
+.gtop{display:flex;justify-content:space-between;align-items:center}
+.gcard{margin-top:6px;flex:1;display:flex;flex-direction:column;gap:6px}.gcard h2{margin:8px 0 2px}.gcard ul{margin:0;padding-inline-start:1.2em;display:grid;gap:8px;line-height:1.6}
+.gart{display:flex;justify-content:center;align-items:flex-end;gap:8px;min-height:120px;background:var(--arena);border-radius:12px;padding:12px;color:#efe4cf}
+.gbig{font-size:34px;font-weight:900;color:var(--gold)}.gsteps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}.gsteps b{background:#0003;border-radius:8px;padding:2px 6px}
+.tower{display:grid;gap:4px;background:var(--arena);border-radius:12px;padding:10px}.tower .fl{display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:#ffffff14;color:#efe4cf;font-size:14px}
+.tower .fl.boss{background:#c4475f;color:#fff}
+.gq{padding:10px}.gq p{margin:4px 0 8px}.gopt{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:14px}.gopt.ok{border-color:#2f8a5b;color:#2f8a5b;font-weight:700}
+.gitems{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--arena);border-radius:12px;padding:10px;color:#efe4cf;text-align:center}.gitems small{display:block;font-size:11px;line-height:1.3}
+.gdots{display:flex;justify-content:center;gap:6px;margin-top:12px}.gdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.gdots i.on{background:var(--rust);width:20px;border-radius:4px}
+.gno{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:14px 0 18px;font-size:14px;color:var(--mute)}.gno input{width:20px;height:20px;accent-color:var(--rust)}
 .news{margin-top:12px}.news.pin{border:2px solid var(--gold)}.news p{margin:6px 0;line-height:1.7}.news .tag{display:inline-block;margin-bottom:6px;font-size:12px;padding:1px 8px;border-radius:8px;background:var(--gold);color:#fff;margin-inline-end:6px}.news .tag.new{background:var(--rust)}
 .news .sign{text-align:end;font-size:13px;color:var(--mute);margin-top:10px}
 .newsbar{display:flex;gap:10px;align-items:center;width:100%;margin-top:14px;text-align:start}.newsbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -213,7 +228,7 @@ function icon(k,s=26){const g={
  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">${g}</svg>`}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-const fresh=()=>({daily:null,v:1,lvStat:{seen:0,ok:0},newsSeen:[],laps:{},updated:0,owner:'',name:'',run:{},cleared:{},qs:{},dex:{},reports:[],xp:0,sound:false,pro:{},items:{torch:1,oil:1,feye:1,apron:0,teye:0}});
+const fresh=()=>({daily:null,v:1,guess:{},hideGuide:false,lvStat:{seen:0,ok:0},newsSeen:[],laps:{},updated:0,owner:'',name:'',run:{},cleared:{},qs:{},dex:{},reports:[],xp:0,sound:false,pro:{},items:{torch:1,oil:1,feye:1,apron:0,teye:0}});
 let S=load(), subjects=[], subj=null, Q=[], byId={}, story=null, view={name:'home'}, DATA={}, STORY={};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(fresh(),s)}catch(e){}return fresh()}
@@ -253,7 +268,7 @@ async function afterLogin(j){if(j.mustChange){acct={id:j.id,token:j.token,name:j
   try{const r=await api('load');
     if(r.ok&&r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));if(S.owner!==acct.id||(srv.updated||0)>=(S.updated||0))S=srv}
     else if(S.owner&&S.owner!==acct.id)S=fresh();}catch(e){toast('讀取雲端存檔失敗，先用這支手機上的進度')}
-  S.owner=acct.id;S.name=S.name||acct.name;save();syncNow();go('home')}
+  S.owner=acct.id;S.name=S.name||acct.name;save();syncNow();if(!S.hideGuide&&!guideShown){guideShown=true;go('guide',{page:0})}else go('home')}
 let storageOk=true;try{localStorage.setItem(KEY+'.t','1');localStorage.removeItem(KEY+'.t')}catch(e){storageOk=false}
 
 function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -314,6 +329,7 @@ async function boot(){
     if(S.daily&&S.daily.queue.some(id=>!byId[id]))S.daily=null;
     loadNews();
     if(API&&!acct)view={name:'login'};
+    else if(!S.hideGuide&&!guideShown){guideShown=true;view={name:'guide',page:0}}
     render()}
   catch(e){$('#app').innerHTML='<div class="card" style="margin-top:40px">題庫檔讀取失敗，請重新整理。</div>'}
 }
@@ -363,6 +379,13 @@ function planLevel(n){
 }
 function record(id,ok,tier=0){const s=qs(id);s.seen++;ok?s.ok++:s.bad++;s.lastBad=!ok;s.last=Date.now();S.qs[id]=s;
   if(!ok){const d=S.dex[id];if(!d)S.dex[id]={box:0,due:Date.now(),caught:false,at:Date.now(),misses:1,tier};else{d.misses++;d.caught=false;d.box=0;d.due=Date.now();d.tier=Math.max(d.tier||0,tier)}}}
+/* 「猜的」註記：記在 S.guess；猜對的題目也放進圖鑑，之後會再考一次（不算答錯，不影響正確率） */
+function markGuess(id,ok,tier=0){S.guess=S.guess||{};S.guess[id]={at:Date.now(),ok};
+  if(ok&&!S.dex[id])S.dex[id]={box:0,due:Date.now()+DAY,caught:false,at:Date.now(),misses:0,tier,guess:true};
+  else if(ok&&S.dex[id]&&S.dex[id].caught){S.dex[id].caught=false;S.dex[id].box=Math.min(S.dex[id].box,2);S.dex[id].due=Date.now()+DAY;S.dex[id].guess=true}}
+function toggleGuess(){const {id}=curItem();view.guess=!view.guess;
+  if(view.picked){if(view.guess)markGuess(id,isRight(byId[id],view.picked),curTier());else if(S.guess)delete S.guess[id];save()}
+  render()}
 const isRight=(q,letter)=>q.answer.includes(letter);
 
 /* ---------- 畫面 ---------- */
@@ -394,8 +417,35 @@ async function loadNews(){let list=null;
   NEWS=list.filter(n=>n&&n.title).map(n=>({...n,id:String(n.id||n.date+n.title)})).sort((a,b)=>(!!b.pinned-!!a.pinned)||String(b.date).localeCompare(String(a.date)));
   if(['home','news'].includes(view.name))render()}
 const unreadNews=()=>NEWS.filter(n=>!(S.newsSeen||[]).includes(n.id)).length;
+/* ---------- 遊戲玩法說明（登入後每次開啟都會出現，可勾選不再出現；公告裡也找得到） ---------- */
+let guideShown=false;
+const gMon=(k,a,sz,t=0)=>monster('guide'+k,a,sz,false,t);
+const GUIDE=()=>{const A=(subjects[0]&&subjects[0].an)||['其他'];return [
+ {t:'歡迎來到放射師國考副本',art:`<div class="gart">${gMon(1,A[0],70,0)}${gMon(2,A[1%A.length],90,2)}${gMon(3,A[2%A.length],70,1)}</div>`,
+  b:['醫院變成了廢墟，沒判讀完的影像化成怪物到處遊蕩。','答對國考題就能擊倒牠們。六科各是一個副本，從哪一科開始都可以。','題目來自 111 到 115 年的國考，每題都有詳解。']},
+ {t:'關卡怎麼打',art:`<div class="tower">${['5F 魔王層・變形題','4F 精英怪','3F 強化怪','2F 小怪','1F 小怪'].map((x,i)=>`<div class="fl${i?'':' boss'}"><b>${x}</b><span>5 題</span></div>`).join('')}</div>`,
+  b:['每科有 20 關，每關 5 層樓，每層 5 題。','1F 到 4F 是國考原題，越往上怪物越強。','5F 是魔王層，出的是換個問法的變形題，要把魔王的 5 格血打完。','答對六成拿 1 顆星，八成 2 顆，九成五 3 顆。']},
+ {t:'作答與註記',art:`<div class="card gq"><div class="qhead"><span class="muted">沒把握就先標記</span><span class="guess on">🤔 已標記：猜的</span></div><p><b>題目在這裡…</b></p><div class="gopt">A　選項</div><div class="gopt ok">B　正確答案 ✓</div></div>`,
+  b:['答對就擊倒怪物，連續答對有連擊加成。','答錯的題目會變成怪物，收進「錯題怪物圖鑑」。','不確定、用猜的？先按右上角「🤔 我是猜的」。猜對的題目也會放進圖鑑，之後再考你一次。','覺得題目或答案有問題，按「回報」就會送給老師。']},
+ {t:'道具',art:`<div class="gitems">${Object.keys(ITEMS).map(k=>`<div>${icon(k,40)}<small>${esc(ITEMS[k].name)}</small></div>`).join('')}</div>`,
+  b:Object.keys(ITEMS).map(k=>`${ITEMS[k].name}：${ITEMS[k].use}`).concat(['答對時有 20% 機率掉道具，真‧真實之眼只有 1%。每隻怪物只能用一個道具。'])},
+ {t:'每日任務',art:`<div class="gart">${icon('torch',64)}<span class="gbig">5 題</span></div>`,
+  b:['一天一次，從六科隨機抽 5 題。','不能用背包的道具，但每題都附一劑免費對比劑。','答對 3 題送 1 個道具，5 題全對送 2 個。','沒有全對的話，可以補考一次答錯的題目（只給經驗值）。之前答錯的題目會優先再出。']},
+ {t:'錯題怪物圖鑑',art:`<div class="gart">${gMon(4,A[0],64,1)}<span class="gsteps"><b>當天</b>→<b>隔天</b>→<b>3 天後</b>→<b>7 天後</b></span></div>`,
+  b:['圖鑑裡的怪物要連續答對 4 次才算收服：當天、隔天、3 天後、7 天後各一次。','中途答錯就從頭來過。收服一隻 +30 XP。','首頁的圖鑑按鈕上有紅色數字時，代表今天有怪物等你複習。']},
+ {t:'升級、周目與排行榜',art:`<div class="gart"><span class="gbig">Lv 99</span></div>`,
+  b:['答題會累積經驗值，等級最高 99，每隔一段等級會換一個新稱號。','六科的 20 關全部破完，才算完成一次周目。周目獎勵請看「公告」。','排行榜分等級、破關數和正確率。正確率只算關卡裡的作答。','這份說明之後可以在「公告」裡再打開。']}
+]};
+screens.guide=()=>{const P=GUIDE(),i=Math.min(view.page||0,P.length-1),pg=P[i],last=i===P.length-1;
+  return `<div class="guide"><div class="gtop"><span class="muted">遊戲說明 ${i+1} / ${P.length}</span><button class="btn ghost" id="gSkip">${view.from==='news'?'關閉':'略過'}</button></div>
+  <div class="gcard card" id="gCard">${pg.art}<h2>${esc(pg.t)}</h2><ul>${pg.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="gdots">${P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+  <div class="row" style="justify-content:space-between"><button class="btn" id="gPrev" ${i?'':'disabled'}>‹ 上一頁</button><button class="btn pri" id="gNext">${last?'開始遊戲':'下一頁 ›'}</button></div>
+  <label class="gno"><input type="checkbox" id="gHide" ${S.hideGuide?'checked':''}>不再出現此提示</label></div>`};
+function closeGuide(){go(view.from==='news'?'news':'home')}
 screens.news=()=>{const seen=new Set(S.newsSeen||[]);
   const html=topbar(`<button class="btn backbtn" id="back">‹ 首頁</button>`,'公告')+
+  `<button class="card newsbar" id="openGuide" style="border:2px solid var(--gold)"><b>📖 遊戲玩法說明</b><span class="muted">第一次玩先看這個</span></button>`+
   (NEWS.length?NEWS.map(n=>`<article class="card news ${n.pinned?'pin':''}">${n.pinned?'<span class="tag">置頂</span>':''}${seen.has(n.id)?'':'<span class="tag new">NEW</span>'}
     <h3>${esc(n.title)}</h3><p class="muted" style="margin:2px 0 8px">${esc(n.date||'')}</p>${String(n.body||'').split(/\n+/).map(t=>`<p>${esc(t)}</p>`).join('')}${n.sign?`<p class="sign">${esc(n.sign)}</p>`:''}</article>`).join(''):'<p class="muted">目前沒有公告。</p>')+bottomBack('回首頁');
   S.newsSeen=[...new Set([...(S.newsSeen||[]),...NEWS.map(n=>n.id)])];save();return html};
@@ -502,7 +552,7 @@ screens.play=screens.review=screens.daily=()=>{
   const boss=!rev&&Math.floor(S.run[subj.id].idx/PER)===FLOOR-1,ans=view.picked,ast=curAst();
   return topbar(`<button class="btn backbtn" id="quit">‹ ${daily?'首頁':rev?'圖鑑':'地圖'}</button>`,title,`<div class="hud">${hud}</div>`)+arena(q,it,boss,rev)+
   (!rev&&!ans?itemBar(q):'')+(daily&&!ans?`<div class="items"><button class="item" id="freeHint" ${ast.torch?'disabled':''}>${icon('torch')}免費對比劑<u>${ast.torch?'已使用':'每題一劑'}</u></button><span class="muted" style="align-self:center;white-space:nowrap">${esc(subjOf(q).name)}</span></div>`:'')+
-  `<div class="q"><p class="stem">${esc(q.stem)}</p>${(q.images||[]).map(src=>`<img class="qimg" src="${esc(src)}" alt="題目附圖" loading="lazy">`).join('')}
+  `<div class="q"><div class="qhead"><span class="muted">${ans?'':'沒把握就先標記，之後會再考你'}</span><button class="guess ${view.guess?'on':''}" id="guess" aria-pressed="${!!view.guess}">${view.guess?'🤔 已標記：猜的':'🤔 我是猜的'}</button></div><p class="stem">${esc(q.stem)}</p>${(q.images||[]).map(src=>`<img class="qimg" src="${esc(src)}" alt="題目附圖" loading="lazy">`).join('')}
   ${ast.torch?`<div class="hint">${icon('torch',22)}<span>${esc(q.hint||`這題考的是「${q.chapter}」。`)}</span></div>`:''}
   <div class="opts">${q.options.map((o,i)=>{const L='ABCD'[i],el=(ast.elim||[]).includes(L);let c=el?'elim':'';if(ans){if(isRight(q,L))c='right';else if(L===ans)c='wrong'}else if(ast.reveal&&isRight(q,L))c='reveal';
   return `<button class="opt ${c}" data-a="${L}" ${ans||el?'disabled':''}><b>${L}</b><span>${esc(o)}</span></button>`}).join('')}</div>
@@ -516,6 +566,7 @@ function feedback(q,ans,it){
     else fate=ok?`命中！收服進度 ${d?d.box:0}/${CATCH}`:'被牠躲掉了，明天再來'}
   else if(ok&&view.combo>1)fate=`擊倒！${view.combo} 連擊`;
   if(!rev&&!daily&&it&&Math.floor(S.run[subj.id].idx/PER)===FLOOR-1)fate=ok?(view.combo>1?`重擊魔王！${view.combo} 連擊`:'重擊魔王！'):'魔王反擊！這題收進圖鑑';
+  if(view.guess)extra+=`<p class="muted" style="margin:4px 0 0">🤔 你標記這題是猜的。${ok?'猜對了！這題已經放進圖鑑，明天會再考你一次，確定真的會了才算。':'這題已經收進圖鑑。'}</p>`;
   if(!ok&&view.shield)extra+=`<p class="muted" style="margin:4px 0 0">鉛衣擋下一擊，連擊保住了。</p>`;
   if(ok&&view.assisted)extra+=`<p class="muted" style="margin:4px 0 0">真‧真實之眼看穿了答案。這題不列入弱點分析，也沒有經驗值，請把下面的解析看完。</p>`;
   if(view.drop)extra+=`<div class="drop ${view.drop==='teye'?'rare':''} ${view.dropNew?'new':''}">${icon(view.drop,30)}<span>${view.drop==='teye'?'超稀有掉落！':''}獲得 ${esc(ITEMS[view.drop].name)}</span></div>`;
@@ -549,10 +600,10 @@ screens.dex=()=>{
   ents.sort((a,b)=>(a.d.caught-b.d.caught)||(a.d.due-b.d.due));
   return topbar(`<button class="btn backbtn" id="back">‹ 返回</button>`,'錯題怪物圖鑑')+
   `<p class="muted">答錯的題目會變成怪物。收服要連續命中 ${CATCH} 次：當天、隔天、3 天後、7 天後各一次，中途答錯就從頭來。收服一隻 +30 XP。</p>
-  <div class="card"><b>${due.length?`今天有 ${due.length} 隻等你收服`:'今天沒有要複習的怪物'}</b><div class="muted">圖鑑共 ${ents.length} 隻，已收服 ${caught} 隻</div>
+  <div class="card"><b>${due.length?`今天有 ${due.length} 隻等你收服`:'今天沒有要複習的怪物'}</b><div class="muted">圖鑑共 ${ents.length} 隻，已收服 ${caught} 隻${ents.filter(x=>S.guess&&S.guess[x.id]).length?`，其中 ${ents.filter(x=>S.guess&&S.guess[x.id]).length} 隻是你標記「猜的」`:''}</div>
   <div class="row"><button class="btn pri" id="startRev" ${due.length?'':'disabled'}>開始收服</button></div></div>
   ${ents.length?`<div class="dex">${ents.map(({id,d,q})=>{const days=Math.ceil((d.due-now)/DAY),b=Math.min(d.box,CATCH);
-    return `<div class="card dexc ${d.caught?'caught':''}">${monster(id,q.area,72,false,d.tier||0)}<div class="nm">${esc(mname(id,q.area))}</div><div class="ch">${esc(subjOf(q).name.slice(0,6))}<br>${esc(q.chapter)}</div>
+    return `<div class="card dexc ${d.caught?'caught':''}">${monster(id,q.area,72,false,d.tier||0)}${S.guess&&S.guess[id]?'<div><span class="gtag">🤔 猜的</span></div>':''}<div class="nm">${esc(mname(id,q.area))}</div><div class="ch">${esc(subjOf(q).name.slice(0,6))}<br>${esc(q.chapter)}</div>
     <div class="st">${d.caught?'<b style="color:var(--gold)">已收服</b>':d.due<=now?'今天要複習':`${days} 天後回來`}</div><div class="dots" aria-label="收服進度 ${b}/${CATCH}">${'●'.repeat(b)}${'○'.repeat(CATCH-b)}</div></div>`}).join('')}</div>`
   :'<div class="empty muted">還沒有怪物。去打副本吧，答錯的題目會出現在這裡。</div>'}`+bottomBack('返回')};
 
@@ -618,6 +669,7 @@ function answer(letter){
   let gain=0,combo=0,boss=false,drop=null;
   const assisted=!!ast.reveal&&ok,shield=!ok&&!!ast.apron;
   if(!assisted)record(id,ok,tier);
+  if(view.guess)markGuess(id,ok,tier);
   if(daily){const R=DQ();R.res[R.i]=ok;if(ok){gain=10;sfx('hit')}else{sfx('bad');buzz()}}
   else if(rev){const d=S.dex[id];if(ok){d.box++;gain=10;if(d.box>=CATCH){d.caught=true;d.due=0;gain=30;sfx('catch')}else{d.due=Date.now()+BOX_DAYS[d.box]*DAY;sfx('hit')}}else{d.box=0;d.due=Date.now()+DAY;sfx('bad');buzz()}}
   else{const run=S.run[subj.id];run.res[run.idx]=ok;boss=Math.floor(run.idx/PER)===FLOOR-1;
@@ -637,6 +689,7 @@ function answer(letter){
     if(drop)setTimeout(()=>dropFx(drop),450)});
 }
 function next(){
+  view.guess=false;
   if(view.name==='daily'){const D=DQ();D.i++;view.picked=null;view.gain=0;if(D.i>=D.queue.length){S.daily.inRt?finishRetake():finishDaily()}else{save();render();window.scrollTo(0,0)}return}
   if(view.name==='review'){view.i++;view.picked=null;view.gain=0;view.drop=null;if(view.i>=view.queue.length){toast('今天的收服行動結束');go('dex')}else{render();window.scrollTo(0,0)}return}
   const run=S.run[subj.id];run.idx++;view.picked=null;view.gain=0;view.drop=null;view.shield=false;view.assisted=false;save();
@@ -706,7 +759,12 @@ const bind={
       try{const j=await api(view.reg?'register':'login',{id:v('aId'),pw:$('#aPw').value,name:v('aName'),cohort:v('aCohort'),invite:v('aInv'),realName:v('aReal')});
         if(j.ok)return afterLogin(j);err.textContent=j.err||'失敗了，請再試一次';}catch(x){err.textContent='連不上伺服器，請確認網路後再試。'}
       err.hidden=false;btn.disabled=false;btn.textContent=view.reg?'建立帳號':'登入'}},
-  news(){on('#back',()=>go('home'));on('#back2',()=>go('home'))},
+  news(){on('#back',()=>go('home'));on('#back2',()=>go('home'));on('#openGuide',()=>go('guide',{from:'news',page:0}))},
+  guide(){const P=GUIDE().length,mv=d=>{const n=(view.page||0)+d;if(n<0)return;if(n>=P)return closeGuide();view.page=n;render()};
+    on('#gPrev',()=>mv(-1));on('#gNext',()=>mv(1));on('#gSkip',closeGuide);
+    $('#gHide').onchange=e=>{S.hideGuide=e.target.checked;save()};
+    const c=$('#gCard');let x0=null;c.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+    c.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)mv(dx<0?1:-1)})},
   board(){on('#back',()=>go('home'));on('#back2',()=>go('home'));document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{view.tab=b.dataset.tab;render()});
     document.querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{view.group=b.dataset.grp;view.data=null;render();loadBoard()})},
   prologue(){on('#goMap',()=>{S.pro[subj.id]=1;save();go('map')})},
@@ -731,7 +789,7 @@ const bind={
 function bindPlay(){
   document.querySelectorAll('.opt:not([disabled])').forEach(b=>b.onclick=()=>answer(b.dataset.a));
   document.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>useItem(b.dataset.item));on('#bagInfo',bagSheet);
-  on('#next',next);on('#report',()=>reportSheet(curItem().id));
+  on('#guess',toggleGuess);on('#next',next);on('#report',()=>reportSheet(curItem().id));
   const quit=()=>view.name==='daily'?go('home'):go(view.name==='review'?'dex':'map',view.name==='review'?{from:view.from}:{});on('#quit',quit);on('#quit2',quit);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#layer').innerHTML=''});
