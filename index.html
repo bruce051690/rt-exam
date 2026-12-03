@@ -475,10 +475,10 @@ screens.board=()=>{const t=view.tab||'lv',d=view.data,g=view.group||(acct&&acct.
   return topbar(`<button class="btn backbtn" id="back">‹ 首頁</button>`,'排行榜')+
   `<div class="row">${(acct&&acct.group==='實習生'?['實習生','外部玩家']:['外部玩家']).map(x=>`<button class="btn ${x===g?'pri':''}" data-grp="${x}">${x}榜</button>`).join('')}</div>
   <div class="row">${Object.entries(labels).map(([k,v])=>`<button class="btn ${k===t?'pri':''}" data-tab="${k}">${v}</button>`).join('')}</div>
-  <p class="muted">${t==='lv'?'依目前等級排名。':t==='clears'?'六科加起來破了幾關，二周目以後的關卡也算。':'完成一周目（六科全破）的同學才會上榜。'}</p>
+  <p class="muted" style="margin:0 0 4px">你的身分：${esc((acct&&acct.group)||'外部玩家')}${acct&&acct.group!=='實習生'?'（外部玩家只看得到外部玩家榜）':''}</p><p class="muted">${t==='lv'?'依目前等級排名。':t==='clears'?'六科加起來破了幾關，二周目以後的關卡也算。':'完成一周目（六科全破）的同學才會上榜。'}</p>
   <div class="card">${!d?'<p class="muted">讀取中…</p>':d.err?`<p>${esc(d.err)}</p>`:list.length?`<ol class="board">${list.map((x,i)=>`<li class="${acct&&x.name===acct.name&&x.cohort===acct.cohort?'me':''}"><b>${i+1}</b><span>${esc(x.name)}<small class="muted"> ${esc(x.cohort)}</small>${x.title?`<small style="display:block;color:var(--gold)">${esc(x.title)}</small>`:''}</span><em>${t==='acc'?x.v+'%':t==='lv'?'Lv '+x.v:x.v+' 關'}</em></li>`).join('')}</ol>`:'<p class="muted">還沒有人上榜。</p>'}</div>`+bottomBack('回首頁')};
 async function loadBoard(){if(!API||!acct){view.data={err:'排行榜要登入才看得到。'};render();return}
-  try{const j=await api('board',{group:view.group||acct.group});view.data=j.ok?j:{err:j.err}}catch(e){view.data={err:'連不上伺服器，請稍後再試。'}}if(view.name==='board')render()}
+  try{const j=await api('board',{group:view.group||acct.group});if(j.ok&&j.me&&j.me!==acct.group){acct.group=j.me;localStorage.setItem(AKEY,JSON.stringify(acct));if(!view.group||view.group!==j.group)view.group=j.group}view.data=j.ok?j:{err:j.err}}catch(e){view.data={err:'連不上伺服器，請稍後再試。'}}if(view.name==='board')render()}
 screens.prologue=()=>`<div class="story"><p class="muted">${esc(subj.place)}</p>${story.prologue.map(t=>`<p>${esc(t)}</p>`).join('')}
   <div class="row"><button class="btn pri" id="goMap">出發</button></div></div>`;
 
