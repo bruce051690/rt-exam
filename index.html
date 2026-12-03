@@ -239,16 +239,17 @@ try{acct=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
 async function api(action,body={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...body,...(acct?{id:acct.id,token:acct.token}:{})})});
   const j=await r.json();if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);go('login')}return j}
 function queueSync(){if(!API||!acct)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,4000)}
+let syncWarned=false;
 async function syncNow(){if(!API||!acct||syncing)return;syncing=true;clearTimeout(syncTimer);
   try{const reps=S.reports.filter(r=>!r.sent);
     const j=await api('save',{data:JSON.stringify(S),updated:S.updated,summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
-    syncState=j.ok?'ok':'fail';if(j.ok&&reps.length){reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){syncState='fail'}
+    syncState=j.ok?'ok':'fail';if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);syncing=false;toast('登入已失效，請重新登入。這支手機上的進度會保留，登入後自動存到雲端');go('login');return}if(!j.ok&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(j.err||'未知錯誤'))}if(j.ok&&reps.length){reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){syncState='fail'}
   syncing=false;const b=$('#syncTag');b&&(b.textContent=syncLabel())}
 /* 每次打開遊戲：先看雲端有沒有更新的存檔（別台手機玩過），再把進度推上去，老師的試算表和排行榜才會是最新的 */
 async function bootSync(){try{const r=await api('load');
     if(r.ok&&r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));
       if((srv.updated||0)>(S.updated||0)){if(!['home','guide','news'].includes(view.name))return;S=srv;S.owner=acct.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();return syncNow()}}
-    else if(!r.ok)return}catch(e){return}
+    else if(!r.ok){if(r.err==='請重新登入')syncNow();return}}catch(e){return}
   syncNow()}
 const syncLabel=()=>syncState==='fail'?'雲端同步失敗，連上網路後會自動重試':syncState==='ok'?'已同步到雲端':'進度會自動同步到雲端';
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow()});
