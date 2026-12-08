@@ -246,14 +246,18 @@ async function pullMerge(){const r=await api('load');if(!r.ok)return r;
   if(['home','guide','news','map','dex','board'].includes(view.name))render();return r}
 /* 存到雲端：伺服器的存檔如果被別台手機更新過（base 對不上），先把兩邊合併再存，不會互相蓋掉 */
 async function syncNow(){if(!API||!acct||syncing)return;syncing=true;clearTimeout(syncTimer);
-  try{for(let t=0;t<3;t++){const reps=S.reports.filter(r=>!r.sent),sent=S.updated;
-    const j=await api('save',{data:JSON.stringify(S),updated:sent,base:S.base||0,summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
-    if(j.conflict){await pullMerge();continue}
+  try{let done=false,merged=false;for(let t=0;t<3;t++){const reps=S.reports.filter(r=>!r.sent),sent=S.updated;
+    /* 已經合併過兩次還對不上（例如試算表裡的更新時間格式被改掉），第三次就直接存：雲端那份剛剛已經合併進來了，不會蓋掉進度（讀不到雲端存檔時不會這樣做） */
+    const j=await api('save',{data:JSON.stringify(S),updated:sent,...(t<2||!merged?{base:S.base||0}:{}),summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
+    if(j.conflict){const m=await pullMerge();merged=!!(m&&m.ok);if(!merged&&!syncWarned){syncWarned=true;toast('讀取雲端存檔失敗：'+((m&&m.err)||'未知錯誤'))}continue}
+    done=true;
     syncState=j.ok?'ok':'fail';
     if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);syncing=false;toast('登入已失效，請重新登入。這支手機上的進度會保留，登入後自動存到雲端');go('login');return}
     if(!j.ok&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(j.err||'未知錯誤'))}
     if(j.ok){S.base=sent;reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-    break}}catch(e){syncState='fail'}
+    break}
+    if(!done){syncState='fail';if(!syncWarned){syncWarned=true;toast('進度沒有存到雲端：存檔版本一直對不上，請截圖給老師')}}}
+  catch(e){syncState='fail';if(!(e instanceof TypeError)&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(e&&e.message||'未知錯誤'))}}
   syncing=false;const b=$('#syncTag');b&&(b.textContent=syncLabel())}
 /* 每次打開遊戲都同步一次：別台手機玩過的進度會先合併進來，老師的試算表和排行榜也會是最新的 */
 function bootSync(){syncNow()}
