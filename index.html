@@ -239,31 +239,32 @@ try{acct=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
 async function api(action,body={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...body,...(acct?{id:acct.id,token:acct.token}:{})})});
   const j=await r.json();if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);go('login')}return j}
 function queueSync(){if(!API||!acct)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,4000)}
-let syncWarned=false;
+let syncWarned=false,syncErr='';
 async function pullMerge(){const r=await api('load');if(!r.ok)return r;
   if(r.data){const srv=Object.assign(fresh(),JSON.parse(r.data));S=mergeState(S,srv);S.owner=acct.id}
   S.base=r.updated||0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(['home','guide','news','map','dex','board'].includes(view.name))render();return r}
 /* 存到雲端：伺服器的存檔如果被別台手機更新過（base 對不上），先把兩邊合併再存，不會互相蓋掉 */
-async function syncNow(){if(!API||!acct||syncing)return;syncing=true;clearTimeout(syncTimer);
+async function syncNow(){if(!API||!acct||syncing)return;syncing=true;clearTimeout(syncTimer);{const b=$('#syncTag');b&&(b.textContent='同步中…')}
   try{let done=false,merged=false;for(let t=0;t<3;t++){const reps=S.reports.filter(r=>!r.sent),sent=S.updated;
     /* 已經合併過兩次還對不上（例如試算表裡的更新時間格式被改掉），第三次就直接存：雲端那份剛剛已經合併進來了，不會蓋掉進度（讀不到雲端存檔時不會這樣做） */
     const j=await api('save',{data:JSON.stringify(S),updated:sent,...(t<2||!merged?{base:S.base||0}:{}),summary:summary(),reports:reps.map(r=>({...r,subject:(subjOf(byId[r.id]||{})||{}).name||''}))});
     if(j.conflict){const m=await pullMerge();merged=!!(m&&m.ok);if(!merged&&!syncWarned){syncWarned=true;toast('讀取雲端存檔失敗：'+((m&&m.err)||'未知錯誤'))}continue}
     done=true;
-    syncState=j.ok?'ok':'fail';
+    syncState=j.ok?'ok':'fail';syncErr=j.ok?'':(j.err||'伺服器沒有回應');
     if(!j.ok&&j.err==='請重新登入'){acct=null;localStorage.removeItem(AKEY);syncing=false;toast('登入已失效，請重新登入。這支手機上的進度會保留，登入後自動存到雲端');go('login');return}
     if(!j.ok&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(j.err||'未知錯誤'))}
     if(j.ok){S.base=sent;reps.forEach(r=>r.sent=true);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
     break}
-    if(!done){syncState='fail';if(!syncWarned){syncWarned=true;toast('進度沒有存到雲端：存檔版本一直對不上，請截圖給老師')}}}
-  catch(e){syncState='fail';if(!(e instanceof TypeError)&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(e&&e.message||'未知錯誤'))}}
+    if(!done){syncState='fail';syncErr='存檔版本對不上';if(!syncWarned){syncWarned=true;toast('進度沒有存到雲端：存檔版本一直對不上，請截圖給老師')}}}
+  catch(e){syncState='fail';syncErr=e instanceof TypeError?'網路中斷或太慢':(e&&e.message||'未知錯誤');if(!(e instanceof TypeError)&&!syncWarned){syncWarned=true;toast('進度沒有存到雲端：'+(e&&e.message||'未知錯誤'))}}
   syncing=false;const b=$('#syncTag');b&&(b.textContent=syncLabel())}
 /* 每次打開遊戲都同步一次：別台手機玩過的進度會先合併進來，老師的試算表和排行榜也會是最新的 */
 function bootSync(){syncNow()}
-const syncLabel=()=>syncState==='fail'?'雲端同步失敗，連上網路後會自動重試':syncState==='ok'?'已同步到雲端':'進度會自動同步到雲端';
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow()});
-addEventListener('online',syncNow);setInterval(()=>{if(syncState==='fail')syncNow()},60000);
+const syncLabel=()=>syncState==='fail'?`雲端同步失敗（${syncErr||'未知原因'}），會自動重試`:syncState==='ok'?'已同步到雲端':'進度會自動同步到雲端';
+/* iPhone 切到別的 App 時，送到一半的存檔會被系統中斷：回到遊戲時如果上次失敗就馬上重送 */
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'||syncState==='fail')syncNow()});
+addEventListener('online',syncNow);setInterval(()=>{if(syncState==='fail')syncNow()},15000);
 const CNUM=['零','一','二','三','四','五','六','七','八','九','十'];
 const lapName=n=>`${CNUM[n]||n}周目`;
 const lapsOf=sid=>(S.laps&&S.laps[sid])||0;
